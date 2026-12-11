@@ -1,0 +1,320 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Internal Marks Calculator</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .section-title {
+            color: #2563eb;
+            font-size: 16px;
+            margin: 20px 0 12px;
+            font-weight: bold;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #334155;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            outline: none;
+            font-size: 15px;
+            margin-bottom: 14px;
+        }
+
+        input:focus {
+            border-color: #2563eb;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .result {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            background: #eff6ff;
+            border-radius: 10px;
+        }
+
+        .result h2 {
+            text-align: center;
+            color: #1e40af;
+            margin-bottom: 15px;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 12px 0;
+            color: #334155;
+        }
+
+        .total {
+            border-top: 1px solid #bfdbfe;
+            padding-top: 15px;
+            margin-top: 15px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #1d4ed8;
+        }
+
+        .error {
+            color: #dc2626;
+            font-size: 13px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .reset {
+            background: #64748b;
+            margin-top: 10px;
+        }
+
+        .reset:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Internal Marks Calculator</h1>
+    <p class="subtitle">Calculate your internal examination marks</p>
+
+    <form id="marksForm">
+
+        <div class="section-title">AAT Marks</div>
+
+        <label for="a1">AAT 1 Marks</label>
+        <input type="text" inputmode="numeric" id="a1" min="0" max="100"
+               step="any" placeholder="Enter AAT 1 marks" required>
+
+        <label for="a2">AAT 2 Marks</label>
+        <input type="text" inputmode="numeric" id="a2" min="0" max="100"
+               step="any" placeholder="Enter AAT 2 marks" required>
+
+        <div class="section-title">Mid Examination Marks</div>
+
+        <label for="m1">MID 1 Marks</label>
+        <input type="text" inputmode="numeric" id="m1" min="0" max="30"
+               step="any" placeholder="Enter MID 1 marks" required>
+
+        <label for="m2">MID 2 Marks</label>
+        <input type="text" inputmode="numeric" id="m2" min="0" max="30"
+               step="any" placeholder="Enter MID 2 marks" required>
+
+        <div class="section-title">Attendance</div>
+
+        <label for="att">Attendance Percentage</label>
+        <input type="text" inputmode="numeric" id="att" min="0" max="100"
+               step="any" placeholder="Enter attendance %" required>
+
+        <p class="error" id="error"></p>
+
+        <button type="submit">Calculate Internal Marks</button>
+
+    </form>
+
+    <div class="result" id="result">
+
+        <h2>Calculation Result</h2>
+
+        <div class="result-row">
+            <span>AAT Marks</span>
+            <strong id="aatResult"></strong>
+        </div>
+
+        <div class="result-row">
+            <span>MID Marks</span>
+            <strong id="midResult"></strong>
+        </div>
+
+        <div class="result-row">
+            <span>Attendance Marks</span>
+            <strong id="attResult"></strong>
+        </div>
+
+        <div class="result-row total">
+            <span>Total Marks</span>
+            <span id="totalResult"></span>
+        </div>
+
+        <button class="reset" onclick="resetCalculator()">
+            Calculate Again
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+    // MID Marks Calculation
+    function midTerm(m1, m2) {
+
+        let mid;
+
+        if (m1 > m2) {
+            mid = m1 * 0.75 + m2 * 0.25;
+        }
+        else {
+            mid = m2 * 0.75 + m1 * 0.25;
+        }
+
+        return mid * 0.666;
+    }
+
+    // Attendance Marks Calculation
+    function attendanceMarks(att) {
+
+        if (att >= 90) {
+            return 5;
+        }
+        else if (att >= 85) {
+            return 4;
+        }
+        else if (att >= 80) {
+            return 3;
+        }
+        else if (att >= 75) {
+            return 2;
+        }
+        else {
+            return 0;
+        }
+    }
+
+    // Main Calculation
+    document.getElementById("marksForm")
+        .addEventListener("submit", function(event) {
+
+        event.preventDefault();
+
+        let a1 = parseFloat(document.getElementById("a1").value);
+        let a2 = parseFloat(document.getElementById("a2").value);
+        let m1 = parseFloat(document.getElementById("m1").value);
+        let m2 = parseFloat(document.getElementById("m2").value);
+        let att = parseFloat(document.getElementById("att").value);
+
+        let error = document.getElementById("error");
+
+        error.style.display = "none";
+
+        // Input validation
+        if (
+            a1 < 0 || a1 > 100 ||
+            a2 < 0 || a2 > 100 ||
+            m1 < 0 || m1 > 30 ||
+            m2 < 0 || m2 > 30 ||
+            att < 0 || att > 100
+        ) {
+            error.innerText = "Please enter valid marks and attendance.";
+            error.style.display = "block";
+            return;
+        }
+
+        // Same logic as your C program
+        let aat = ((a1 + a2) / 2) * 1.5;
+
+        let mid = midTerm(m1, m2);
+
+        let att1 = attendanceMarks(att);
+
+        let total = Math.floor(aat + mid + att1 + 0.5);
+
+        // Display results
+        document.getElementById("aatResult").innerText =
+            aat.toFixed(2);
+
+        document.getElementById("midResult").innerText =
+            mid.toFixed(2);
+
+        document.getElementById("attResult").innerText =
+            att1;
+
+        document.getElementById("totalResult").innerText =
+            total;
+
+        document.getElementById("result").style.display = "block";
+
+    });
+
+    // Reset Calculator
+    function resetCalculator() {
+
+        document.getElementById("marksForm").reset();
+
+        document.getElementById("result").style.display = "none";
+
+        document.getElementById("error").style.display = "none";
+
+    }
+
+</script>
+
+</body>
+</html>
